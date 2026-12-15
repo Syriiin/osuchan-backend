@@ -104,6 +104,10 @@ class Mods(StrEnum):
     TRACEABLE = "TC"
     MUTED = "MU"
     NO_SCOPE = "NS"
+    ALTERNATE = "AL"
+    COVER = "CO"
+    SINGLE_TAP = "SG"
+    SWAP = "SW"
 
 
 # Gamemodes
