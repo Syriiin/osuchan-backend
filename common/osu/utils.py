@@ -276,7 +276,7 @@ mod_acronyms = {
     BitMods.HALFTIME: "HT",
     BitMods.NIGHTCORE: "NC",
     BitMods.FLASHLIGHT: "FL",
-    BitMods.AUTO: "AUTO",
+    BitMods.AUTO: "AT",
     BitMods.SPUN_OUT: "SO",
     BitMods.AUTOPILOT: "AP",
     BitMods.PERFECT: "PF",
@@ -286,7 +286,7 @@ mod_acronyms = {
     BitMods.KEY_7: "7K",
     BitMods.KEY_8: "8K",
     BitMods.FADE_IN: "FI",
-    BitMods.RANDOM: "RN",
+    BitMods.RANDOM: "RD",
     BitMods.CINEMA: "CN",
     BitMods.TARGET_PRACTICE: "TP",
     BitMods.KEY_9: "9K",
@@ -294,8 +294,8 @@ mod_acronyms = {
     BitMods.KEY_1: "1K",
     BitMods.KEY_2: "2K",
     BitMods.KEY_3: "3K",
-    BitMods.SCORE_V2: "V2",
-    BitMods.MIRROR: "MI",
+    BitMods.SCORE_V2: "SV2",
+    BitMods.MIRROR: "MR",
 }
 
 
@@ -359,7 +359,7 @@ def get_bitwise_mods(acronyms: list[str]) -> int:
 
 unranked_mods = [
     Mods.RELAX,
-    Mods.AUTO,
+    Mods.AUTOPLAY,
     Mods.AUTOPILOT,
     Mods.KEY_1,
     Mods.KEY_2,
