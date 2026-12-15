@@ -91,7 +91,7 @@ class Mods(StrEnum):
     CINEMA = "CN"
     TARGET_PRACTICE = "TP"
     KEY_9 = "9K"
-    KEY_COOP = "COOP"
+    KEY_10 = "10K"
     KEY_1 = "1K"
     KEY_2 = "2K"
     KEY_3 = "3K"

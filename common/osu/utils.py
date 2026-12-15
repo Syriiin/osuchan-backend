@@ -143,6 +143,8 @@ def get_cs(cs: float, mods: dict, gamemode: Gamemode):
             return 8
         if Mods.KEY_9 in mods:
             return 9
+        if Mods.KEY_10 in mods:
+            return 10
         return cs
 
     if Mods.HARDROCK in mods:
@@ -290,7 +292,7 @@ mod_acronyms = {
     BitMods.CINEMA: "CN",
     BitMods.TARGET_PRACTICE: "TP",
     BitMods.KEY_9: "9K",
-    BitMods.KEY_COOP: "COOP",
+    BitMods.KEY_COOP: "10K",
     BitMods.KEY_1: "1K",
     BitMods.KEY_2: "2K",
     BitMods.KEY_3: "3K",
@@ -364,7 +366,7 @@ unranked_mods = [
     Mods.KEY_1,
     Mods.KEY_2,
     Mods.KEY_3,
-    Mods.KEY_COOP,
+    Mods.KEY_10,
     Mods.RANDOM,
     Mods.SCORE_V2,
 ]

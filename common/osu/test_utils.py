@@ -171,7 +171,7 @@ def test_get_cs():
     assert get_cs(4, {Mods.KEY_7: {}}, Gamemode.MANIA) == 7
     assert get_cs(4, {Mods.KEY_8: {}}, Gamemode.MANIA) == 8
     assert get_cs(4, {Mods.KEY_9: {}}, Gamemode.MANIA) == 9
-    assert get_cs(4, {Mods.KEY_COOP: {}}, Gamemode.MANIA) == 4
+    assert get_cs(4, {Mods.KEY_10: {}}, Gamemode.MANIA) == 10
 
 
 def test_get_ar():
