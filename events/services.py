@@ -27,6 +27,7 @@ from events.models import (
 from leaderboards.enums import LeaderboardAccessType
 from leaderboards.models import Leaderboard, Membership
 from leaderboards.services import create_membership, delete_membership
+from leaderboards.utils import generate_leaderboard_slug
 from profiles.enums import ScoreMutation, ScoreSet
 from profiles.models import Beatmap, OsuUser, Score, ScoreFilter
 from profiles.services import refresh_user_from_api, store_beatmap
@@ -164,6 +165,8 @@ def create_event_leaderboard(
         allow_past_scores=True,
         archived=False,
         is_event=True,
+        listed=True,
+        slug=generate_leaderboard_slug(name),
         member_count=0,
         notification_discord_webhook_url="",
         calculator_engine=get_default_difficulty_calculator_class(gamemode).engine(),

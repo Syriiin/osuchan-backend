@@ -41,6 +41,7 @@ class Leaderboard(models.Model):
     gamemode = models.IntegerField()
     score_set = models.IntegerField()
     access_type = models.IntegerField()
+    slug = models.SlugField(max_length=80, null=True, blank=True)
     name = models.CharField()
     description = models.TextField(blank=True)
     icon_url = models.CharField(blank=True)
@@ -51,6 +52,7 @@ class Leaderboard(models.Model):
         null=True, blank=True
     )  # global leaderboards will have null member count
     archived = models.BooleanField(default=False)
+    listed = models.BooleanField()
     notification_discord_webhook_url = models.CharField(blank=True)
     notification_settings = models.JSONField(blank=True)
     calculator_engine = models.CharField()
@@ -167,6 +169,11 @@ class Leaderboard(models.Model):
         return f"{self.name}"
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["gamemode", "slug"], name="unique_leaderboard_slug_per_gamemode"
+            )
+        ]
         indexes = [models.Index(fields=["gamemode"])]
 
 

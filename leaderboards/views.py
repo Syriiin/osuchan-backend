@@ -30,6 +30,18 @@ from profiles.serialisers import BeatmapScoreSerialiser, UserScoreSerialiser
 from profiles.tasks import update_user
 
 
+def get_leaderboard(leaderboards, gamemode, leaderboard_id):
+    """
+    Gets a leaderboard by numeric id or slug
+    """
+    try:
+        if str(leaderboard_id).isdigit():
+            return leaderboards.get(id=int(leaderboard_id), gamemode=gamemode)
+        return leaderboards.get(slug=leaderboard_id, gamemode=gamemode)
+    except Leaderboard.DoesNotExist:
+        raise NotFound("Leaderboard not found.")
+
+
 class LeaderboardList(APIView):
     """
     API endpoint for listing Leaderboards
@@ -48,10 +60,14 @@ class LeaderboardList(APIView):
             limit = 25
 
         if leaderboard_type == "global":
-            leaderboards = Leaderboard.global_leaderboards.filter(gamemode=gamemode)
+            leaderboards = Leaderboard.global_leaderboards.filter(
+                gamemode=gamemode, listed=True
+            )
         elif leaderboard_type == "community":
             leaderboards = (
-                Leaderboard.community_leaderboards.filter(gamemode=gamemode)
+                Leaderboard.community_leaderboards.filter(
+                    gamemode=gamemode, listed=True
+                )
                 .visible_to(osu_user_id)
                 .order_by("-member_count")
             )
@@ -155,6 +171,7 @@ class LeaderboardList(APIView):
             primary_performance_value=primary_performance_value,
             custom_colours={},
             is_event=False,
+            listed=True,
             notification_settings={
                 "top_score": False,
                 "top_player": False,
@@ -213,10 +230,7 @@ class LeaderboardDetail(APIView):
         elif leaderboard_type == "community":
             leaderboards = Leaderboard.community_leaderboards.visible_to(osu_user_id)
 
-        try:
-            leaderboard = leaderboards.get(id=leaderboard_id)
-        except Leaderboard.DoesNotExist:
-            raise NotFound("Leaderboard not found.")
+        leaderboard = get_leaderboard(leaderboards, gamemode, leaderboard_id)
 
         serialiser = LeaderboardSerialiser(leaderboard)
         return Response(serialiser.data)
@@ -229,10 +243,9 @@ class LeaderboardDetail(APIView):
         if leaderboard_type == "global":
             raise PermissionDenied("Cannot delete global leaderboards.")
 
-        try:
-            leaderboard = Leaderboard.community_leaderboards.get(id=leaderboard_id)
-        except Leaderboard.DoesNotExist:
-            raise NotFound("Leaderboard not found.")
+        leaderboard = get_leaderboard(
+            Leaderboard.community_leaderboards, gamemode, leaderboard_id
+        )
 
         if leaderboard.owner_id != osu_user_id:
             raise PermissionDenied(
@@ -279,7 +292,9 @@ class LeaderboardDetail(APIView):
                     "Each user is limited to owning 10 active leaderboards. You must archive or delete another leaderboard first."
                 )
 
-        leaderboard = Leaderboard.community_leaderboards.get(id=leaderboard_id)
+        leaderboard = get_leaderboard(
+            Leaderboard.community_leaderboards, gamemode, leaderboard_id
+        )
 
         if leaderboard.owner_id != osu_user_id:
             raise PermissionDenied("You must be the owner of a leaderboard to edit it.")

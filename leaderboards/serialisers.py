@@ -21,6 +21,7 @@ class LeaderboardSerialiser(serializers.ModelSerializer):
             "gamemode",
             "score_set",
             "access_type",
+            "slug",
             "name",
             "description",
             "icon_url",

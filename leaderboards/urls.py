@@ -9,7 +9,7 @@ urlpatterns = [
         name="leaderboard-list",
     ),
     path(
-        "<lb_type:leaderboard_type>/<gm:gamemode>/<int:leaderboard_id>",
+        "<lb_type:leaderboard_type>/<gm:gamemode>/<str:leaderboard_id>",
         views.LeaderboardDetail.as_view(),
         name="leaderboard-detail",
     ),

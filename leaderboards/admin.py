@@ -17,13 +17,15 @@ class LeaderboardAdmin(admin.ModelAdmin):
         "__str__",
         "gamemode_display",
         "access_type_display",
+        "slug",
         "member_count",
         "archived",
+        "listed",
         "owner",
         "creation_time",
     ]
     list_select_related = ["owner"]
-    list_filter = ["gamemode", "access_type", "archived"]
+    list_filter = ["gamemode", "access_type", "archived", "listed"]
 
     @admin.display(description="Gamemode")
     def gamemode_display(self, obj: Leaderboard):
