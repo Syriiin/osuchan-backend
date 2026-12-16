@@ -182,6 +182,7 @@ def leaderboard(score_filter: ScoreFilter):
             primary_performance_value="total",
             custom_colours={},
             is_event=False,
+            listed=True,
             notification_settings={
                 "top_score": False,
                 "top_player": False,

@@ -4,6 +4,7 @@ from rest_framework.exceptions import PermissionDenied
 from common.osu.utils import calculate_pp_total
 from leaderboards.enums import LeaderboardAccessType
 from leaderboards.models import Leaderboard, Membership, MembershipScore
+from leaderboards.utils import generate_leaderboard_slug
 from profiles.models import OsuUser, Score
 
 
@@ -14,6 +15,7 @@ def create_leaderboard(owner_id, leaderboard):
     """
     # Set relations and update membership
     leaderboard.owner_id = owner_id
+    leaderboard.slug = leaderboard.slug or generate_leaderboard_slug(leaderboard.name)
     leaderboard.member_count = 1
     leaderboard.score_filter.save()
     leaderboard.save()

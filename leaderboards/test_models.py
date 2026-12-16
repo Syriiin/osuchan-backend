@@ -11,6 +11,18 @@ class TestLeaderboard:
     def test_magic_str(self, leaderboard: Leaderboard):
         assert str(leaderboard) == "test leaderboard"
 
+    def test_slug_generated_with_random_suffix(self, leaderboard: Leaderboard):
+        assert leaderboard.slug.startswith("test-leaderboard-")
+        assert len(leaderboard.slug) == len("test-leaderboard-") + 6
+
+    def test_slug_unchanged_on_rename(self, leaderboard: Leaderboard):
+        slug = leaderboard.slug
+
+        leaderboard.name = "renamed leaderboard"
+        leaderboard.save()
+
+        assert leaderboard.slug == slug
+
     def test_get_merged_top_scores_merges_and_keeps_ordering(self):
         leaderboard = Leaderboard(
             top_scores=[

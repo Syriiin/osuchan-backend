@@ -209,12 +209,16 @@ class UserMembershipList(APIView):
 
         if leaderboard_type == "global":
             memberships = Membership.global_memberships.filter(
-                leaderboard__gamemode=gamemode, user_id=user_id
+                leaderboard__gamemode=gamemode,
+                leaderboard__listed=True,
+                user_id=user_id,
             ).order_by("rank")
         elif leaderboard_type == "community":
             memberships = (
                 Membership.community_memberships.filter(
-                    leaderboard__gamemode=gamemode, user_id=user_id
+                    leaderboard__gamemode=gamemode,
+                    leaderboard__listed=True,
+                    user_id=user_id,
                 )
                 .visible_to(osu_user_id)
                 .select_related("leaderboard", "leaderboard__owner")
