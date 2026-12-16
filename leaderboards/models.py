@@ -41,7 +41,7 @@ class Leaderboard(models.Model):
     gamemode = models.IntegerField()
     score_set = models.IntegerField()
     access_type = models.IntegerField()
-    slug = models.SlugField(max_length=80, null=True, blank=True)
+    slug = models.SlugField(max_length=80)
     name = models.CharField()
     description = models.TextField(blank=True)
     icon_url = models.CharField(blank=True)
