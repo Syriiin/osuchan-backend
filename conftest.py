@@ -1,6 +1,9 @@
 from datetime import datetime, timezone
 
 import pytest
+from celery import Celery
+from django.test import override_settings
+from kombu.simple import SimpleQueue
 from rest_framework.test import APIRequestFactory
 
 from common.osu.beatmap_provider import BeatmapProvider
@@ -12,6 +15,59 @@ from osuauth.models import User
 from profiles.enums import ScoreMutation, ScoreResult, ScoreSet
 from profiles.models import Beatmap, OsuUser, Score, ScoreFilter, UserStats
 from profiles.services import refresh_user_from_api
+
+
+class CeleryQueue:
+    """Reads messages from the in-memory Celery broker used by developer tests."""
+
+    def __init__(self, app: Celery):
+        self.app = app
+
+    def consume(self) -> list[dict]:
+        tasks = []
+        with self.app.connection_for_read() as connection:
+            channel = connection.channel()
+            with SimpleQueue(
+                channel, self.app.conf.task_default_queue, no_ack=True
+            ) as queue:
+                while True:
+                    try:
+                        message = queue.get_nowait()
+                    except SimpleQueue.Empty:
+                        break
+                    args, kwargs, _ = message.decode()
+                    tasks.append(
+                        {
+                            "name": message.headers["task"],
+                            "args": args,
+                            "kwargs": kwargs,
+                            "priority": message.properties.get("priority"),
+                        }
+                    )
+        return tasks
+
+    def clear(self) -> None:
+        self.consume()
+
+
+@pytest.fixture(autouse=True)
+def celery_queue(request):
+    """Expose the in-memory queue to developer tests and the real broker to integration tests."""
+    if request.node.get_closest_marker("integration") is not None:
+        yield None
+        return
+
+    from osuchan.celery import app
+
+    with override_settings(CELERY_BROKER_URL="memory://"):
+        assert app.conf.broker_url == "memory://"
+
+        queue = CeleryQueue(app)
+        queue.clear()
+        try:
+            yield queue
+        finally:
+            queue.clear()
 
 
 @pytest.fixture
