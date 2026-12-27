@@ -4,6 +4,7 @@ from common.osu.enums import Gamemode
 from leaderboards.enums import LeaderboardAccessType
 from leaderboards.models import Leaderboard
 from leaderboards.services import (
+    create_global_memberships,
     create_leaderboard,
     create_membership,
     delete_membership,
@@ -55,6 +56,37 @@ class TestMembershipServices:
     @pytest.fixture
     def membership(self, leaderboard, stub_user_stats):
         return create_membership(leaderboard.id, stub_user_stats.user_id)
+
+    def test_create_global_memberships(self, score_filter, osu_user):
+        leaderboard = Leaderboard.objects.create(
+            gamemode=Gamemode.STANDARD,
+            score_set=ScoreSet.NORMAL,
+            access_type=LeaderboardAccessType.GLOBAL,
+            slug="test-global",
+            name="test global",
+            member_count=0,
+            listed=True,
+            calculator_engine="osu.Game.Rulesets.Osu",
+            primary_performance_value="total",
+            custom_colours={},
+            is_event=False,
+            notification_settings={
+                "top_score": False,
+                "top_player": False,
+                "podium": False,
+                "player_first_score": False,
+                "player_top_score": False,
+                "top_10_score": False,
+            },
+            score_filter=score_filter,
+            top_scores=list(),
+        )
+
+        create_global_memberships(osu_user.id)
+
+        leaderboard.refresh_from_db()
+        assert leaderboard.member_count == 1
+        assert leaderboard.memberships.filter(user_id=osu_user.id).exists()
 
     def test_create_membership(self, leaderboard, membership):
         assert membership.leaderboard == leaderboard

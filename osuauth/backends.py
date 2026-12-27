@@ -4,7 +4,7 @@ import requests
 from django.conf import settings
 from django.db import transaction
 
-from leaderboards.models import Leaderboard, Membership
+from leaderboards.services import create_global_memberships
 from osuauth.models import User
 from profiles.models import OsuUser
 
@@ -18,21 +18,7 @@ def create_or_update_osu_user(
     except OsuUser.DoesNotExist:
         osu_user = OsuUser(id=id)
 
-        # Create memberships with global leaderboards
-        global_leaderboards = Leaderboard.global_leaderboards.values("id")
-        # TODO: refactor this to be somewhere else. dont really like setting values to 0
-        global_memberships = [
-            Membership(
-                leaderboard_id=leaderboard["id"],
-                user_id=osu_user.id,
-                pp=0,
-                pp_record=0,
-                rank=0,
-                score_count=0,
-            )
-            for leaderboard in global_leaderboards
-        ]
-        Membership.objects.bulk_create(global_memberships)
+        create_global_memberships(osu_user.id)
 
     # Update OsuUser fields
     osu_user.username = username

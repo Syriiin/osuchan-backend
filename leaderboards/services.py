@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import F
 from rest_framework.exceptions import PermissionDenied
 
 from common.osu.utils import calculate_pp_total
@@ -6,6 +7,34 @@ from leaderboards.enums import LeaderboardAccessType
 from leaderboards.models import Leaderboard, Membership, MembershipScore
 from leaderboards.utils import generate_leaderboard_slug
 from profiles.models import OsuUser, Score
+
+
+@transaction.atomic
+def create_global_memberships(user_id: int):
+    """
+    Creates memberships with all global leaderboards for a new user and updates
+    Leaderboard.member_count
+    """
+    global_leaderboard_ids = list(
+        Leaderboard.global_leaderboards.values_list("id", flat=True)
+    )
+    # TODO: refactor this to be somewhere else. dont really like setting values to 0
+    global_memberships = [
+        Membership(
+            leaderboard_id=leaderboard_id,
+            user_id=user_id,
+            pp=0,
+            pp_record=0,
+            rank=0,
+            score_count=0,
+        )
+        for leaderboard_id in global_leaderboard_ids
+    ]
+    Membership.objects.bulk_create(global_memberships)
+    if len(global_leaderboard_ids) > 0:
+        Leaderboard.global_leaderboards.filter(id__in=global_leaderboard_ids).update(
+            member_count=F("member_count") + 1
+        )
 
 
 @transaction.atomic
