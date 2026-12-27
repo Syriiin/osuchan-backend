@@ -48,9 +48,7 @@ class Leaderboard(models.Model):
     allow_past_scores = models.BooleanField(
         default=True
     )  # allow scores set before membership started
-    member_count = models.IntegerField(
-        null=True, blank=True
-    )  # global leaderboards will have null member count
+    member_count = models.IntegerField()
     archived = models.BooleanField(default=False)
     listed = models.BooleanField()
     notification_discord_webhook_url = models.CharField(blank=True)

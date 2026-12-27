@@ -34,6 +34,7 @@ class Command(BaseCommand):
                     skip_notifications=True,
                     skip_top_scores_update=True,
                 )
+            leaderboard.update_member_count()
             rebuild_leaderboard_top_scores(leaderboard.id)
 
         self.stdout.write(

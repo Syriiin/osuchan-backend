@@ -18,7 +18,7 @@ from common.osu.difficultycalculator import get_difficulty_calculators_for_gamem
 from common.osu.enums import BeatmapStatus, BitMods, Gamemode, Mods
 from common.osu.osuapi import OsuApi, ScoreData
 from events.models import Event
-from leaderboards.models import Leaderboard, Membership
+from leaderboards.services import create_global_memberships
 from minigames.enums import MinigameStatus
 from minigames.models import Minigame, MinigamePlayer
 from osuchan.settings import env_settings
@@ -158,21 +158,7 @@ def refresh_user_from_api(
         except OsuUser.DoesNotExist:
             osu_user = OsuUser(id=user_data.user_id)
 
-            # Create memberships with global leaderboards
-            global_leaderboards = Leaderboard.global_leaderboards.values("id")
-            # TODO: refactor this to be somewhere else. dont really like setting values to 0
-            global_memberships = [
-                Membership(
-                    leaderboard_id=leaderboard["id"],
-                    user_id=osu_user.id,
-                    pp=0,
-                    pp_record=0,
-                    rank=0,
-                    score_count=0,
-                )
-                for leaderboard in global_leaderboards
-            ]
-            Membership.objects.bulk_create(global_memberships)
+            create_global_memberships(osu_user.id)
 
     # Update OsuUser fields
     osu_user.username = user_data.username
