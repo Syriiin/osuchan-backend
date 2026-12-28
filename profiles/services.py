@@ -18,7 +18,6 @@ from common.osu.difficultycalculator import get_difficulty_calculators_for_gamem
 from common.osu.enums import BeatmapStatus, BitMods, Gamemode, Mods
 from common.osu.osuapi import OsuApi, ScoreData
 from events.models import Event
-from leaderboards.services import create_global_memberships
 from minigames.enums import MinigameStatus
 from minigames.models import Minigame, MinigamePlayer
 from osuchan.settings import env_settings
@@ -33,6 +32,7 @@ from profiles.models import (
     Score,
     UserStats,
 )
+from profiles.signals import osu_user_created
 
 scores_added_counter = Counter(
     "profiles_scores_added_total",
@@ -67,6 +67,30 @@ def fetch_user(user_id=None, username=None, gamemode=Gamemode.STANDARD):
             )
     except UserStats.DoesNotExist:
         return None
+
+
+@transaction.atomic
+def create_or_update_osu_user(
+    id: int, username: str, country_code: str, join_date: datetime
+) -> OsuUser:
+    """Create or update an osu! user and announce creation."""
+    try:
+        osu_user = OsuUser.objects.select_for_update().get(id=id)
+        created = False
+    except OsuUser.DoesNotExist:
+        osu_user = OsuUser(id=id)
+        created = True
+
+    osu_user.username = username
+    osu_user.country = country_code
+    osu_user.join_date = join_date
+    osu_user.disabled = False
+    osu_user.save()
+
+    if created:
+        osu_user_created.send(sender=None, user_id=osu_user.id)
+
+    return osu_user
 
 
 @transaction.atomic
@@ -145,29 +169,17 @@ def refresh_user_from_api(
     if user_id is None and user_stats is None:
         user_stats = fetch_user(user_id=user_data.user_id, gamemode=gamemode)
 
-    if user_stats is not None:
-        osu_user = user_stats.user
-    else:
+    if user_stats is None:
         user_stats = UserStats()
         user_stats.gamemode = gamemode
         user_stats.last_updated = datetime.now(tz=timezone.utc)
 
-        # Get or create OsuUser model
-        try:
-            osu_user = OsuUser.objects.select_for_update().get(id=user_data.user_id)
-        except OsuUser.DoesNotExist:
-            osu_user = OsuUser(id=user_data.user_id)
-
-            create_global_memberships(osu_user.id)
-
-    # Update OsuUser fields
-    osu_user.username = user_data.username
-    osu_user.country = user_data.country
-    osu_user.join_date = user_data.join_date
-    osu_user.disabled = False
-
-    # Save OsuUser model
-    osu_user.save()
+    osu_user = create_or_update_osu_user(
+        id=user_data.user_id,
+        username=user_data.username,
+        country_code=user_data.country,
+        join_date=user_data.join_date,
+    )
 
     # Set OsuUser relation id on UserStats
     user_stats.user_id = osu_user.id

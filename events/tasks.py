@@ -13,6 +13,7 @@ from leaderboards.services import (
     update_membership,
 )
 from profiles.models import UserStats
+from profiles.tasks import update_user_recent
 
 
 @shared_task
@@ -76,9 +77,6 @@ def update_user_event_challenge_scores(user_id: int) -> None:
 
 @shared_task(priority=7)
 def dispatch_update_all_current_event_attendees():
-    # TODO: fix circular dependency
-    from profiles.tasks import update_user_recent
-
     now = datetime.now(tz=timezone.utc)
     current_events = Event.objects.filter(
         start_date__lte=now,
@@ -99,9 +97,6 @@ def dispatch_update_all_current_event_attendees():
 
 @shared_task(priority=7)
 def dispatch_update_all_current_event_active_attendees():
-    # TODO: fix circular dependency
-    from profiles.tasks import update_user_recent
-
     now = datetime.now(tz=timezone.utc)
     current_events = Event.objects.filter(
         start_date__lte=now,
