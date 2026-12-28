@@ -2,33 +2,10 @@ from datetime import datetime
 
 import requests
 from django.conf import settings
-from django.db import transaction
 
-from leaderboards.services import create_global_memberships
 from osuauth.models import User
 from profiles.models import OsuUser
-
-
-@transaction.atomic
-def create_or_update_osu_user(
-    id: int, username: str, country_code: str, join_date: datetime
-):
-    try:
-        osu_user = OsuUser.objects.select_for_update().get(id=id)
-    except OsuUser.DoesNotExist:
-        osu_user = OsuUser(id=id)
-
-        create_global_memberships(osu_user.id)
-
-    # Update OsuUser fields
-    osu_user.username = username
-    osu_user.country = country_code
-    osu_user.join_date = join_date
-    osu_user.disabled = False
-
-    osu_user.save()
-
-    return osu_user
+from profiles.services import create_or_update_osu_user
 
 
 def create_or_update_django_user(osu_user: OsuUser):
@@ -81,10 +58,10 @@ class OsuBackend:
         data = response.json()
 
         osu_user = create_or_update_osu_user(
-            data["id"],
-            data["username"],
-            data["country"]["code"],
-            datetime.strptime(data["join_date"], "%Y-%m-%dT%H:%M:%S%z"),
+            id=data["id"],
+            username=data["username"],
+            country_code=data["country"]["code"],
+            join_date=datetime.strptime(data["join_date"], "%Y-%m-%dT%H:%M:%S%z"),
         )
 
         user = create_or_update_django_user(osu_user)
@@ -106,10 +83,12 @@ class StubOsuBackend:
 
     def authenticate(self, request, authorisation_code=None):
         osu_user = create_or_update_osu_user(
-            5701575,
-            "Syrin",
-            "AU",
-            datetime.strptime("2015-01-20T20:45:29+00:00", "%Y-%m-%dT%H:%M:%S%z"),
+            id=5701575,
+            username="Syrin",
+            country_code="AU",
+            join_date=datetime.strptime(
+                "2015-01-20T20:45:29+00:00", "%Y-%m-%dT%H:%M:%S%z"
+            ),
         )
 
         user = create_or_update_django_user(osu_user)

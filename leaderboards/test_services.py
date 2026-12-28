@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 import pytest
 
 from common.osu.enums import Gamemode
@@ -13,7 +15,7 @@ from leaderboards.services import (
 )
 from profiles.enums import ScoreSet
 from profiles.models import ScoreFilter
-from profiles.services import fetch_scores
+from profiles.services import create_or_update_osu_user, fetch_scores
 
 
 @pytest.mark.django_db
@@ -87,6 +89,42 @@ class TestMembershipServices:
         leaderboard.refresh_from_db()
         assert leaderboard.member_count == 1
         assert leaderboard.memberships.filter(user_id=osu_user.id).exists()
+
+    def test_create_or_update_osu_user_creates_global_memberships(self, score_filter):
+        leaderboard = Leaderboard.objects.create(
+            gamemode=Gamemode.STANDARD,
+            score_set=ScoreSet.NORMAL,
+            access_type=LeaderboardAccessType.GLOBAL,
+            slug="test-global",
+            name="test global",
+            member_count=0,
+            listed=True,
+            calculator_engine="osu.Game.Rulesets.Osu",
+            primary_performance_value="total",
+            custom_colours={},
+            is_event=False,
+            notification_settings={
+                "top_score": False,
+                "top_player": False,
+                "podium": False,
+                "player_first_score": False,
+                "player_top_score": False,
+                "top_10_score": False,
+            },
+            score_filter=score_filter,
+            top_scores=list(),
+        )
+
+        create_or_update_osu_user(
+            id=2,
+            username="NewUser",
+            country_code="AU",
+            join_date=datetime(2020, 1, 1, tzinfo=timezone.utc),
+        )
+
+        leaderboard.refresh_from_db()
+        assert leaderboard.member_count == 1
+        assert leaderboard.memberships.filter(user_id=2).exists()
 
     def test_create_membership(self, leaderboard, membership):
         assert membership.leaderboard == leaderboard
