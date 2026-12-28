@@ -10,6 +10,7 @@ from ppraces.services import (
     update_pprace_status,
     update_pprace_team,
 )
+from profiles.tasks import update_user_recent
 
 
 @shared_task(priority=2)
@@ -42,9 +43,6 @@ def update_pprace(pprace_id: int):
     ], "PPRace must be in a valid status for update"
 
     update_pprace_status(pprace)
-
-    # TODO: fix circular import
-    from profiles.tasks import update_user_recent
 
     if pprace.status == PPRaceStatus.IN_PROGRESS:
         for team in pprace.teams.all():

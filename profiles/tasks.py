@@ -6,11 +6,8 @@ from celery import shared_task
 from common.osu.beatmap_provider import BeatmapProvider
 from common.osu.enums import BeatmapStatus, Gamemode
 from common.osu.osuapi import OsuApi
-from events.tasks import update_user_event_challenge_scores
 from leaderboards.enums import LeaderboardAccessType
 from leaderboards.models import Leaderboard
-from minigames.tasks import update_minigame_players_scores
-from ppraces.tasks import update_pprace_players
 from profiles.models import Beatmap, OsuUser, UserStats
 from profiles.services import (
     ingest_scores_from_stream,
@@ -82,14 +79,6 @@ def update_user(
         user_updated.send(
             sender=None, user_id=user_stats.user_id, gamemode=user_stats.gamemode
         )
-
-        update_pprace_players.delay(
-            user_id=user_stats.user_id, gamemode=user_stats.gamemode
-        )
-        update_minigame_players_scores.delay(
-            user_id=user_stats.user_id, gamemode=user_stats.gamemode
-        )
-        update_user_event_challenge_scores.delay(user_id=user_stats.user_id)
     return user_stats
 
 
@@ -105,14 +94,6 @@ def update_user_by_username(username: str, gamemode: int = Gamemode.STANDARD):
         user_updated.send(
             sender=None, user_id=user_stats.user_id, gamemode=user_stats.gamemode
         )
-
-        update_pprace_players.delay(
-            user_id=user_stats.user_id, gamemode=user_stats.gamemode
-        )
-        update_minigame_players_scores.delay(
-            user_id=user_stats.user_id, gamemode=user_stats.gamemode
-        )
-        update_user_event_challenge_scores.delay(user_id=user_stats.user_id)
     return user_stats
 
 
@@ -130,14 +111,6 @@ def update_user_recent(
         user_updated.send(
             sender=None, user_id=user_stats.user_id, gamemode=user_stats.gamemode
         )
-
-        update_pprace_players.delay(
-            user_id=user_stats.user_id, gamemode=user_stats.gamemode
-        )
-        update_minigame_players_scores.delay(
-            user_id=user_stats.user_id, gamemode=user_stats.gamemode
-        )
-        update_user_event_challenge_scores.delay(user_id=user_stats.user_id)
     return user_stats
 
 
@@ -193,6 +166,3 @@ def ingest_recent_scores():
     )
     for user_id, gamemode in updated_users:
         user_updated.send(sender=None, user_id=user_id, gamemode=gamemode)
-
-        update_pprace_players.delay(user_id=user_id, gamemode=gamemode)
-        update_minigame_players_scores.delay(user_id=user_id, gamemode=gamemode)

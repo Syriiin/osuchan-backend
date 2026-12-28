@@ -11,6 +11,7 @@ from minigames.services import (
     update_minigame_player_scores,
     update_minigame_status,
 )
+from profiles.tasks import update_user_recent
 
 
 @shared_task(priority=2)
@@ -57,9 +58,6 @@ def update_minigame(minigame_id: int):
         )
 
         if len(unfinalised_player_ids) > 0:
-            # TODO: fix circular import
-            from profiles.tasks import update_user_recent
-
             for user_id in unfinalised_player_ids:
                 assert minigame.end_time is not None, "Minigame must have an end time"
                 time_since_race_end = datetime.now(tz=timezone.utc) - minigame.end_time
@@ -78,9 +76,6 @@ def update_minigame(minigame_id: int):
 @shared_task(priority=1)
 def trigger_minigame_player_updates(minigame_id: int) -> None:
     """Dispatch score fetch tasks for players in a running minigame."""
-    # TODO: fix circular import
-    from profiles.tasks import update_user_recent
-
     minigame = Minigame.objects.get(id=minigame_id)
     for team in minigame.teams.all():
         if team.is_small_team():

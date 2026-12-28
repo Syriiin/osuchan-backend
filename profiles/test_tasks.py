@@ -196,6 +196,12 @@ class TestIngestRecentScoresTask:
                     },
                     "priority": 1,
                 },
+                {
+                    "name": "events.tasks.update_user_event_challenge_scores",
+                    "args": [],
+                    "kwargs": {"user_id": stub_user_stats.user_id},
+                    "priority": 5,
+                },
             ]
         finally:
             cache.delete(OSU_SCORES_CURSOR_CACHE_KEY)
